@@ -74,9 +74,19 @@ def load_weather(races: list[Any], timing_root: Path = Path("data/timing")) -> d
     return tables
 
 
+def _weather_retry_delay(error: urllib.error.HTTPError, attempt: int) -> float:
+    value = error.headers.get("Retry-After")
+    if value is not None:
+        try:
+            return min(60.0, max(0.0, float(value)))
+        except ValueError:
+            pass
+    return min(60.0, float(2**attempt))
+
+
 def _download_weather(session_key: int, destination: Path) -> pd.DataFrame:
     url = f"{OPENF1_BASE_URL}/weather?" + urllib.parse.urlencode({"session_key": session_key})
-    for attempt in range(5):
+    for attempt in range(8):
         request = urllib.request.Request(
             url,
             headers={"Accept": "application/json", "User-Agent": "slipstream-public/1.0"},
@@ -96,8 +106,16 @@ def _download_weather(session_key: int, destination: Path) -> pd.DataFrame:
             destination.parent.mkdir(parents=True, exist_ok=True)
             frame.to_parquet(destination, index=False)
             return frame
-        except (urllib.error.URLError, TimeoutError, OSError):
-            if attempt == 4:
+        except urllib.error.HTTPError as error:
+            retryable = error.code == 429 or 500 <= error.code < 600
+            if not retryable or attempt == 7:
+                error.close()
                 raise
-            time.sleep(float(2**attempt))
+            delay = _weather_retry_delay(error, attempt)
+            error.close()
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt == 7:
+                raise
+            time.sleep(min(60.0, float(2**attempt)))
     raise AssertionError("weather retry loop exhausted unexpectedly")
