@@ -12,7 +12,7 @@ from typing import Any
 
 import pandas as pd
 
-from slipstream.data.fastf1_pipeline import download_rounds
+from slipstream.data.fastf1_pipeline import FastF1Pipeline, download_rounds
 from slipstream.data.jolpica_dump import DumpFastF1Pipeline
 from slipstream.data.openf1_timing import OPENF1_BASE_URL, OpenF1TimingDownloader
 from slipstream.data.openf1_timing import OPENF1_BASE_URL, OpenF1TimingDownloader
@@ -20,8 +20,11 @@ from slipstream.data.openf1_timing import OPENF1_BASE_URL, OpenF1TimingDownloade
 DUMP_URL = "https://api.jolpi.ca/data/dumps/download/delayed/?dump_type=csv"
 
 
-def ensure_f1_data(data_root: Path = Path("data/f1")) -> None:
-    if (data_root / "2026" / "23" / "event.json").exists():
+def ensure_f1_data(
+    data_root: Path = Path("data/f1"), year: int = 2026, round_number: int = 23
+) -> None:
+    target = data_root / str(year) / f"{round_number:02d}" / "event.json"
+    if target.exists():
         return
     archive = Path("data/dumps/jolpica-f1-csv.zip")
     archive.parent.mkdir(parents=True, exist_ok=True)
@@ -30,18 +33,34 @@ def ensure_f1_data(data_root: Path = Path("data/f1")) -> None:
             archive.write_bytes(response.read())
     pipeline = DumpFastF1Pipeline(Path("fastf1_cache"), data_root, archive)
     download_rounds(pipeline, 2018, 2026)
+    if not target.exists():
+        # The delayed archive can lag the latest completed round.
+        direct = FastF1Pipeline(Path("fastf1_cache"), data_root)
+        download_rounds(direct, year, year, round_number)
+    if not target.exists():
+        raise RuntimeError(f"Public data download did not provide {year} round {round_number}")
 
 
-def ensure_timing_data(timing_root: Path = Path("data/timing")) -> None:
-    if (timing_root / "2026" / "23" / "event.json").exists():
+def ensure_timing_data(
+    timing_root: Path = Path("data/timing"), year: int = 2026, round_number: int = 23
+) -> None:
+    target = timing_root / str(year) / f"{round_number:02d}" / "event.json"
+    if target.exists():
         return
     downloader = OpenF1TimingDownloader(timing_root)
     downloader.download(2023, 2026)
+    if 2023 <= year <= 2026 and not target.exists():
+        raise RuntimeError(f"Public timing download did not provide {year} round {round_number}")
 
 
-def ensure_all() -> None:
-    ensure_f1_data()
-    ensure_timing_data()
+def ensure_all(
+    data_root: Path = Path("data/f1"),
+    timing_root: Path = Path("data/timing"),
+    year: int = 2026,
+    round_number: int = 23,
+) -> None:
+    ensure_f1_data(data_root, year, round_number)
+    ensure_timing_data(timing_root, year, round_number)
 
 
 def load_weather(races: list[Any], timing_root: Path = Path("data/timing")) -> dict[int, pd.DataFrame]:

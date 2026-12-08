@@ -28,7 +28,7 @@ def predict_race(
     ensure_data: bool = True,
 ) -> dict[str, Any]:
     if ensure_data:
-        ensure_all()
+        ensure_all(data_dir, timing_dir, year, round_number)
     train_races = load_races(data_dir, 2018, 2024)
     target = next(
         race for race in load_races(data_dir, year, year) if race.round == round_number
