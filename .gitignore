@@ -21,8 +21,8 @@ dist/
 .fastf1/
 fastf1_cache/
 cache/
-data/
-datasets/
+/data/
+/datasets/
 *.parquet
 *.feather
 
