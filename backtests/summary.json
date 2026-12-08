@@ -1,0 +1,26 @@
+{
+  "training_seasons": [2018, 2024],
+  "test_seasons": [2025, 2026],
+  "test_races": 46,
+  "test_driver_results": 963,
+  "finishing_order": {
+    "slipstream": {
+      "mean_absolute_position_error": 3.4413291796469365,
+      "mean_spearman_correlation": 0.6589184337368598,
+      "winner_accuracy": 0.6521739130434783,
+      "mean_podium_overlap": 0.6811594202898551
+    },
+    "finish_equals_grid": {
+      "mean_absolute_position_error": 3.457943925233645,
+      "mean_spearman_correlation": 0.6477683080359431,
+      "winner_accuracy": 0.6739130434782609,
+      "mean_podium_overlap": 0.6811594202898551
+    }
+  },
+  "pit_window": {
+    "mean_absolute_first_stop_error_laps": 9.504972375690608,
+    "median_absolute_first_stop_error_laps": 7.0,
+    "window_coverage": 0.38453038674033146,
+    "mean_window_width_laps": 9.995580110497238
+  }
+}

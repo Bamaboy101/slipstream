@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slipstream"
+version = "1.0.0"
+description = "Pre race Formula 1 predictions from public data"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastf1==3.10.0",
+    "numpy>=2,<3",
+    "pandas>=2.2,<4",
+    "pyarrow>=18,<24",
+    "scipy>=1.14,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+slipstream-fetch-f1 = "slipstream.data.fastf1_pipeline:main"
+slipstream-fetch-timing = "slipstream.data.openf1_timing:main"
+slipstream-tune-finish = "slipstream.backtests.finishing_order:tune_main"
+slipstream-backtest-finish = "slipstream.backtests.finishing_order:main"
+slipstream-tune-pit-window = "slipstream.backtests.pit_window:tune_main"
+slipstream-backtest-pit-window = "slipstream.backtests.pit_window:main"
+slipstream-predict = "slipstream.predict:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
