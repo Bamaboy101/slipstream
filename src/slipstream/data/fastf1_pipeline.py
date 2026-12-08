@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -123,7 +124,9 @@ class FastF1Pipeline:
 
     def schedule(self, year: int) -> pd.DataFrame:
         self.validate_season(year)
-        schedule = fastf1.get_event_schedule(year, include_testing=False)
+        schedule = _call_public_api(
+            lambda: fastf1.get_event_schedule(year, include_testing=False)
+        )
         schedule = schedule.loc[schedule["RoundNumber"] > 0]
         if schedule.empty:
             raise DataContractError(f"FastF1 returned no championship rounds for {year}")
@@ -140,15 +143,23 @@ class FastF1Pipeline:
             raise ValueError(f"Round {round_number} is not on the {year} calendar")
         event = event_rows.iloc[0]
 
-        qualifying = _fetch_all(self.ergast.get_qualifying_results(year, round_number, limit=100))
-        results = _fetch_all(self.ergast.get_race_results(year, round_number, limit=100))
+        qualifying = _fetch_all(
+            _call_public_api(lambda: self.ergast.get_qualifying_results(year, round_number, limit=100))
+        )
+        results = _fetch_all(
+            _call_public_api(lambda: self.ergast.get_race_results(year, round_number, limit=100))
+        )
         if qualifying.empty:
             raise DataContractError(f"No qualifying results for {year} round {round_number}")
         if results.empty:
             raise DataContractError(f"No race results for {year} round {round_number}")
 
-        laps = _fetch_all(self.ergast.get_lap_times(year, round_number, limit=100))
-        pit_stops = _fetch_all(self.ergast.get_pit_stops(year, round_number, limit=100))
+        laps = _fetch_all(
+            _call_public_api(lambda: self.ergast.get_lap_times(year, round_number, limit=100))
+        )
+        pit_stops = _fetch_all(
+            _call_public_api(lambda: self.ergast.get_pit_stops(year, round_number, limit=100))
+        )
         metadata = {
             "season": year,
             "round": round_number,
@@ -200,6 +211,20 @@ class FastF1Pipeline:
         return dataset.summary(directory)
 
 
+def _call_public_api(call: Any) -> Any:
+    """Retry only public API rate limits with bounded exponential backoff."""
+    for attempt in range(5):
+        try:
+            return call()
+        except Exception as error:
+            message = str(error).lower()
+            rate_limited = "too many requests" in message or "429" in message
+            if not rate_limited or attempt == 4:
+                raise
+            time.sleep(float(5 * (2**attempt)))
+    raise AssertionError("public API retry loop exhausted unexpectedly")
+
+
 def _fetch_all(response: Any) -> pd.DataFrame:
     """Collect every Jolpica result page and reject truncated downloads."""
     total_results = int(response.total_results)
@@ -207,7 +232,7 @@ def _fetch_all(response: Any) -> pd.DataFrame:
     row_count = sum(len(frame) for frame in frames)
     while row_count < total_results:
         previous_count = row_count
-        response = response.get_next_result_page()
+        response = _call_public_api(response.get_next_result_page)
         frames.extend(response.content)
         row_count = sum(len(frame) for frame in frames)
         if row_count == previous_count:
