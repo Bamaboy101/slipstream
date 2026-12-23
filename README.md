@@ -4,7 +4,7 @@ Slipstream predicts four things before a Formula 1 race: finishing order, pit wi
 
 **Predictions are estimates from past public data. Results are not guaranteed.**
 
-It uses public data from FastF1, Jolpica and OpenF1. It shares the practical approach of [Isobar AI](https://github.com/Bamaboy101/isobar-ai): start with a strong baseline, add useful evidence, and report honest errors.
+It uses public data from FastF1, Jolpica and OpenF1. The approach is to start with a strong baseline, add useful evidence, and report honest errors.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg"><img src="docs/diagrams/architecture-light.svg" alt="Architecture of Slipstream: loaders fetch public race data into local tables, predict_race reads them and runs four predictors for finishing order, pit windows, risk rates and finish time, and their results form a text or JSON report"></picture>
 
@@ -45,7 +45,7 @@ bash scripts/setup.sh
 
 The setup command creates a virtual environment, installs the package, and runs the tests.
 
-In a fresh clone the package installs, then **setup exits with code 1**: 34 tests pass and 1 fails. `tests/models/test_predict.py` reads prepared data from a fixed folder under `/tmp/slipstream_pro`, which a new machine does not have. The `.venv` folder is still ready to use.
+In a fresh clone the package installs, then **setup exits with code 1**: 34 tests pass and 1 fails. `tests/models/test_predict.py` reads prepared data from a fixed folder under `/tmp`, which a new machine does not have. The `.venv` folder is still ready to use.
 
 ### Predict a race
 
@@ -170,7 +170,7 @@ Results depend on public historical data and may change as new data arrives. Fre
 1. Only seasons 2018 to 2026 are accepted, and timing data starts in 2023.
 2. The finishing order model and the pit history always use 2018 to 2024. A prediction for a race in those years has therefore seen that race and later ones, so it is not a fair pre race test.
 
-The code and results follow the same practical principle as [Isobar AI](https://github.com/Bamaboy101/isobar-ai): make the baseline explicit, compare against it, and keep the limitations visible.
+The code and results follow one practical principle: make the baseline explicit, compare against it, and keep the limitations visible.
 
 ## Project layout
 
