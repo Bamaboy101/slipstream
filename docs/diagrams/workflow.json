@@ -1,0 +1,291 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "One prediction run",
+  "locale": "en",
+  "output": "workflow.html",
+  "visual_preset": "signal-flow",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/Bamaboy101/slipstream",
+   "revision": "e51051ac79cee8340d2c42226b5da9ccbc308cbc"
+  },
+  "feedback_links": false
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "lanes": [
+  {
+   "id": "run",
+   "label": "Command"
+  },
+  {
+   "id": "data",
+   "label": "Public data"
+  },
+  {
+   "id": "model",
+   "label": "Predictors"
+  },
+  {
+   "id": "fail",
+   "label": "Stops",
+   "variant": "exception"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "start",
+   "lane": "run",
+   "type": "frontend",
+   "label": "predict_race.py",
+   "sublabel": "year and round",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 122,
+     "end_line": 131
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "lane": "data",
+   "type": "backend",
+   "label": "Results tables",
+   "sublabel": "fetch if missing",
+   "sources": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 23,
+     "end_line": 39
+    }
+   ]
+  },
+  {
+   "id": "timing",
+   "lane": "data",
+   "type": "backend",
+   "label": "Timing tables",
+   "sublabel": "fetch if missing",
+   "sources": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 44,
+     "end_line": 51
+    }
+   ]
+  },
+  {
+   "id": "load",
+   "lane": "model",
+   "type": "backend",
+   "label": "Load target",
+   "sublabel": "qualifying and grid",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 32,
+     "end_line": 39
+    }
+   ]
+  },
+  {
+   "id": "models",
+   "lane": "model",
+   "type": "backend",
+   "label": "Four predictors",
+   "sublabel": "past rates and fit",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 40,
+     "end_line": 61
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "lane": "run",
+   "type": "frontend",
+   "label": "Report",
+   "sublabel": "text or JSON",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 132,
+     "end_line": 145
+    }
+   ]
+  },
+  {
+   "id": "nodata",
+   "lane": "fail",
+   "type": "security",
+   "label": "Download stops",
+   "sublabel": "RuntimeError",
+   "sources": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 40,
+     "end_line": 41
+    },
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 52,
+     "end_line": 53
+    }
+   ]
+  },
+  {
+   "id": "noresult",
+   "lane": "fail",
+   "type": "security",
+   "label": "No official result",
+   "sublabel": "DataContractError",
+   "sources": [
+    {
+     "path": "src/slipstream/models/finishing_order.py",
+     "line": 119,
+     "end_line": 124
+    }
+   ]
+  }
+ ],
+ "mainPath": [
+  "start",
+  "results",
+  "timing",
+  "load",
+  "models",
+  "report"
+ ],
+ "edges": [
+  {
+   "from": "start",
+   "to": "results",
+   "label": "check",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 62
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "results",
+   "to": "timing",
+   "label": "ready",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 62,
+     "end_line": 63
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "timing",
+   "to": "load",
+   "label": "ready",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 31,
+     "end_line": 34
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "load",
+   "to": "models",
+   "label": "valid",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 40,
+     "end_line": 43
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "models",
+   "to": "report",
+   "label": "four outputs",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 62,
+     "end_line": 75
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "results",
+   "to": "nodata",
+   "label": "missing",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 40,
+     "end_line": 41
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "from": "timing",
+   "to": "nodata",
+   "label": "missing",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 52,
+     "end_line": 53
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "from": "load",
+   "to": "noresult",
+   "label": "unfinished",
+   "citations": [
+    {
+     "path": "src/slipstream/models/finishing_order.py",
+     "line": 119,
+     "end_line": 124
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Retries",
+   "items": [
+    "Rate limited requests back off and retry",
+    "Only retried failures can recover"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Not a guarantee",
+   "items": [
+    "Estimates from past public data",
+    "Results are not guaranteed"
+   ]
+  }
+ ]
+}

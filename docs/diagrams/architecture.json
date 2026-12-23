@@ -1,0 +1,329 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Slipstream architecture",
+  "locale": "en",
+  "output": "architecture.html",
+  "visual_preset": "signal-flow",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/Bamaboy101/slipstream",
+   "revision": "e51051ac79cee8340d2c42226b5da9ccbc308cbc"
+  },
+  "feedback_links": false
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "sources",
+   "type": "external",
+   "label": "Public sources",
+   "sublabel": "Jolpica, FastF1, OpenF1",
+   "sources": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 20
+    },
+    {
+     "path": "src/slipstream/data/openf1_timing.py",
+     "line": 23,
+     "end_line": 24
+    }
+   ]
+  },
+  {
+   "id": "bootstrap",
+   "type": "backend",
+   "label": "Loaders",
+   "sublabel": "Fetch missing files",
+   "sources": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 23,
+     "end_line": 41
+    },
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 44,
+     "end_line": 53
+    }
+   ]
+  },
+  {
+   "id": "store",
+   "type": "database",
+   "label": "Local tables",
+   "sublabel": "data/f1 and data/timing",
+   "sources": [
+    {
+     "path": "src/slipstream/data/fastf1_pipeline.py",
+     "line": 84,
+     "end_line": 93
+    },
+    {
+     "path": "src/slipstream/data/openf1_timing.py",
+     "line": 99
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "type": "backend",
+   "label": "predict_race",
+   "sublabel": "Fits on 2018 to 2024",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 21,
+     "end_line": 39
+    }
+   ]
+  },
+  {
+   "id": "finish",
+   "type": "backend",
+   "label": "Finishing order",
+   "sublabel": "Plackett Luce",
+   "sources": [
+    {
+     "path": "src/slipstream/models/finishing_order.py",
+     "line": 241
+    },
+    {
+     "path": "src/slipstream/models/finishing_order.py",
+     "line": 338,
+     "end_line": 343
+    }
+   ]
+  },
+  {
+   "id": "pit",
+   "type": "backend",
+   "label": "Pit windows",
+   "sublabel": "First stop medians",
+   "sources": [
+    {
+     "path": "src/slipstream/models/pit_window.py",
+     "line": 79,
+     "end_line": 92
+    }
+   ]
+  },
+  {
+   "id": "risk",
+   "type": "backend",
+   "label": "Risk rates",
+   "sublabel": "Safety car and rain",
+   "sources": [
+    {
+     "path": "src/slipstream/models/pre_race_risk.py",
+     "line": 42,
+     "end_line": 51
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "type": "backend",
+   "label": "Finish time",
+   "sublabel": "Circuit median",
+   "sources": [
+    {
+     "path": "src/slipstream/models/pre_race_finish.py",
+     "line": 46,
+     "end_line": 56
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "type": "frontend",
+   "label": "Report",
+   "sublabel": "Text or JSON",
+   "sources": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 122,
+     "end_line": 145
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Four predictors",
+   "wraps": [
+    "finish",
+    "pit",
+    "risk",
+    "time"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "sources",
+   "to": "bootstrap",
+   "label": "download",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 32,
+     "end_line": 33
+    },
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 50,
+     "end_line": 51
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "bootstrap",
+   "to": "store",
+   "label": "write",
+   "citations": [
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 35
+    },
+    {
+     "path": "src/slipstream/data/bootstrap.py",
+     "line": 51
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "store",
+   "to": "predict",
+   "label": "read",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 32,
+     "end_line": 38
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "predict",
+   "to": "finish",
+   "label": "fit and rank",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 40,
+     "end_line": 43
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "predict",
+   "to": "pit",
+   "label": "stops",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 50,
+     "end_line": 53
+    }
+   ]
+  },
+  {
+   "from": "predict",
+   "to": "risk",
+   "label": "history",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 55,
+     "end_line": 58
+    }
+   ]
+  },
+  {
+   "from": "predict",
+   "to": "time",
+   "label": "durations",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 60,
+     "end_line": 61
+    }
+   ]
+  },
+  {
+   "from": "finish",
+   "to": "report",
+   "label": "order",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 62,
+     "end_line": 66
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "pit",
+   "to": "report",
+   "label": "windows",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 66
+    }
+   ]
+  },
+  {
+   "from": "risk",
+   "to": "report",
+   "label": "rates",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 67
+    }
+   ]
+  },
+  {
+   "from": "time",
+   "to": "report",
+   "label": "estimate",
+   "citations": [
+    {
+     "path": "src/slipstream/predict.py",
+     "line": 68
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "Completed rounds only",
+   "items": [
+    "The target round needs official results",
+    "A race not yet run stops with an error"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Not a guarantee",
+   "items": [
+    "Estimates from past public data",
+    "Results are not guaranteed"
+   ]
+  }
+ ]
+}
